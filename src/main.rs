@@ -1,14 +1,49 @@
-use std::path::PathBuf;
 use gpui::prelude::*;
-use gpui::{div, px, relative, rgb, size, App, AppContext, Bounds, Context, Entity, IntoElement, MouseButton, ParentElement, QuitMode, Render, Styled, TaskExt, Window, WindowBounds, WindowOptions};
+use gpui::{
+    App, AppContext, Bounds, Context, Entity, IntoElement, MouseButton, ParentElement,
+    PathPromptOptions, QuitMode, Render, Styled, TaskExt, Window, WindowBounds, WindowOptions, div,
+    px, relative, rgb, size,
+};
 use gpui_platform::application;
+use std::path::PathBuf;
 
 struct BrowseBlock {
-    selected_path: String,
+    selected_path: Option<PathBuf>,
+}
+
+impl BrowseBlock {
+    fn open_picker(&mut self, cx: &mut Context<Self>) {
+        let receiver = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: None,
+        });
+
+        cx.spawn(async move |this, cx| {
+            let Ok(Ok(Some(mut paths))) = receiver.await else {
+                return;
+            };
+
+            let Some(path) = paths.pop() else {
+                return;
+            };
+            let _ = this.update(cx, |this, cx| {
+                this.selected_path = Some(path);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
 }
 
 impl Render for BrowseBlock {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let label = match &self.selected_path {
+            Some(path) => path.display().to_string(),
+            None => "Nothing selected".to_string(),
+        };
+
         div()
             .w_full()
             .h(relative(0.25))
@@ -30,13 +65,11 @@ impl Render for BrowseBlock {
                     .child("Browse")
                     .on_mouse_down(
                         MouseButton::Left,
-                        cx.listener(|this, _event, _window, cx| {
-                            this.selected_path = "Path".to_string();
-                            cx.notify();
-                        }),
-                    ),
+                        cx.listener(|this, _event, _window, cx| this.open_picker(cx)),
+                    )
+                    .cursor_pointer(),
             )
-            .child(self.selected_path.clone())
+            .child(label)
     }
 }
 
@@ -180,15 +213,15 @@ impl Render for CompareBlock {
 }
 
 struct MainView {
- browse_block: Entity<BrowseBlock>
+    browse_block: Entity<BrowseBlock>,
 }
 
 impl MainView {
     fn new(cx: &mut Context<Self>) -> Self {
         Self {
             browse_block: cx.new(|_| BrowseBlock {
-                selected_path: "".to_string(),
-            })
+                selected_path: None,
+            }),
         }
     }
 }
