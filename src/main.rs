@@ -128,6 +128,59 @@ impl Render for ResultBlock {
     }
 }
 
+struct CompareBlock;
+
+impl Render for CompareBlock {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .w_full()
+            .h(relative(0.25))
+            .flex()
+            .flex_col()
+            .items_center()
+            .justify_start()
+            .gap_3()
+            .bg(rgb(0x5a5a5a))
+            .border_1()
+            .px_2()
+            .border_color(rgb(0x808080))
+            .child(
+                div()
+                    .w_full()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_start()
+                    .gap_3()
+                    .px_2()
+                    .child(div().text_2xl().child("Your Hash")),
+            )
+            .child(
+                div()
+                    .w_full()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_start()
+                    .gap_3()
+                    .px_2()
+                    .child(
+                        div()
+                            .w_full()
+                            .flex()
+                            .items_start()
+                            .justify_start()
+                            .px_2()
+                            .py_2()
+                            .border_1()
+                            .border_color(rgb(0x101010))
+                            .bg(rgb(0x808080))
+                            .child("Paste your hash here to compare with generated"),
+                    ),
+            )
+    }
+}
+
 struct MainView;
 
 impl Render for MainView {
@@ -144,18 +197,7 @@ impl Render for MainView {
             }))
             .child(cx.new(|_| GenerateBlock {}))
             .child(cx.new(|_| ResultBlock {}))
-            .child(
-                div()
-                    .w_full()
-                    .h(relative(0.25))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .bg(rgb(0x6c6c6c))
-                    .border_1()
-                    .border_color(rgb(0x808080))
-                    .child("Block 4"),
-            )
+            .child(cx.new(|_| CompareBlock {}))
     }
 }
 
