@@ -1,26 +1,68 @@
 use gpui::{
-    App, AppContext, Bounds, Context, IntoElement, ParentElement, QuitMode, Render, SharedString,
-    Styled, TaskExt, Window, WindowBounds, WindowOptions, div, px, rgb, size,
+    App, AppContext, Bounds, Context, IntoElement, ParentElement, QuitMode, Render, Styled,
+    TaskExt, Window, WindowBounds, WindowOptions, div, px, relative, rgb, size,
 };
 use gpui_platform::application;
 
-struct HelloWorld {
-    text: SharedString,
-}
+struct MainView;
 
-impl Render for HelloWorld {
+impl Render for MainView {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .size_full()
             .flex()
-            .justify_center()
-            .items_center()
+            .flex_col()
             .bg(rgb(0x505050))
-            .border_1()
-            .border_color(rgb(0x0000ff))
             .text_xl()
             .text_color(rgb(0xffffff))
-            .child(format!("Hello, {}!", self.text))
+            .child(
+                div()
+                    .w_full()
+                    .h(relative(0.25))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(rgb(0x5a5a5a))
+                    .border_1()
+                    .border_color(rgb(0x808080))
+                    .child("Block 1"),
+            )
+            .child(
+                div()
+                    .w_full()
+                    .h(relative(0.25))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(rgb(0x606060))
+                    .border_1()
+                    .border_color(rgb(0x808080))
+                    .child("Block 2"),
+            )
+            .child(
+                div()
+                    .w_full()
+                    .h(relative(0.25))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(rgb(0x666666))
+                    .border_1()
+                    .border_color(rgb(0x808080))
+                    .child("Block 3"),
+            )
+            .child(
+                div()
+                    .w_full()
+                    .h(relative(0.25))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(rgb(0x6c6c6c))
+                    .border_1()
+                    .border_color(rgb(0x808080))
+                    .child("Block 4"),
+            )
     }
 }
 
@@ -34,13 +76,9 @@ fn main() {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
                 },
-                |_, cx| {
-                    cx.new(|_| HelloWorld {
-                        text: "World".into(),
-                    })
-                },
+                |_, cx| cx.new(|_| MainView),
             )
-                .detach_and_log_err(cx);
+            .detach_and_log_err(cx);
             cx.activate(true);
         });
 }
