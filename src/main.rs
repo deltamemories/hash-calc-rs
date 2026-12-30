@@ -1,13 +1,51 @@
+use gpui::prelude::*;
 use gpui::{
-    App, AppContext, Bounds, Context, IntoElement, ParentElement, QuitMode, Render, Styled,
-    TaskExt, Window, WindowBounds, WindowOptions, div, px, relative, rgb, size,
+    App, AppContext, Bounds, Context, IntoElement, MouseButton, ParentElement, QuitMode, Render,
+    Styled, TaskExt, Window, WindowBounds, WindowOptions, div, px, relative, rgb, size,
 };
 use gpui_platform::application;
+
+struct BrowseBlock {
+    selected_path: String,
+}
+
+impl Render for BrowseBlock {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .w_full()
+            .h(relative(0.25))
+            .flex()
+            .items_center()
+            .justify_start()
+            .gap_3()
+            .bg(rgb(0x5a5a5a))
+            .border_1()
+            .px_2()
+            .border_color(rgb(0x808080))
+            .child(
+                div()
+                    .px_3()
+                    .py_2()
+                    .bg(rgb(0x707070))
+                    .border_1()
+                    .border_color(rgb(0x909090))
+                    .child("Browse")
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|this, _event, _window, cx| {
+                            this.selected_path = "Path".to_string();
+                            cx.notify();
+                        }),
+                    ),
+            )
+            .child(self.selected_path.clone())
+    }
+}
 
 struct MainView;
 
 impl Render for MainView {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .size_full()
             .flex()
@@ -15,18 +53,9 @@ impl Render for MainView {
             .bg(rgb(0x505050))
             .text_xl()
             .text_color(rgb(0xffffff))
-            .child(
-                div()
-                    .w_full()
-                    .h(relative(0.25))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .bg(rgb(0x5a5a5a))
-                    .border_1()
-                    .border_color(rgb(0x808080))
-                    .child("Block 1"),
-            )
+            .child(cx.new(|_| BrowseBlock {
+                selected_path: "Nothing selected".to_string(),
+            }))
             .child(
                 div()
                     .w_full()
