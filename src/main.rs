@@ -1,8 +1,6 @@
+use std::path::PathBuf;
 use gpui::prelude::*;
-use gpui::{
-    App, AppContext, Bounds, Context, IntoElement, MouseButton, ParentElement, QuitMode, Render,
-    Styled, TaskExt, Window, WindowBounds, WindowOptions, div, px, relative, rgb, size,
-};
+use gpui::{div, px, relative, rgb, size, App, AppContext, Bounds, Context, Entity, IntoElement, MouseButton, ParentElement, QuitMode, Render, Styled, TaskExt, Window, WindowBounds, WindowOptions};
 use gpui_platform::application;
 
 struct BrowseBlock {
@@ -181,7 +179,19 @@ impl Render for CompareBlock {
     }
 }
 
-struct MainView;
+struct MainView {
+ browse_block: Entity<BrowseBlock>
+}
+
+impl MainView {
+    fn new(cx: &mut Context<Self>) -> Self {
+        Self {
+            browse_block: cx.new(|_| BrowseBlock {
+                selected_path: "".to_string(),
+            })
+        }
+    }
+}
 
 impl Render for MainView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -192,9 +202,7 @@ impl Render for MainView {
             .bg(rgb(0x505050))
             .text_xl()
             .text_color(rgb(0xffffff))
-            .child(cx.new(|_| BrowseBlock {
-                selected_path: "Nothing selected".to_string(),
-            }))
+            .child(self.browse_block.clone())
             .child(cx.new(|_| GenerateBlock {}))
             .child(cx.new(|_| ResultBlock {}))
             .child(cx.new(|_| CompareBlock {}))
@@ -211,7 +219,7 @@ fn main() {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
                 },
-                |_, cx| cx.new(|_| MainView),
+                |_, cx| cx.new(MainView::new),
             )
             .detach_and_log_err(cx);
             cx.activate(true);
