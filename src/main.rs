@@ -74,6 +74,60 @@ impl Render for GenerateBlock {
     }
 }
 
+struct ResultBlock;
+
+impl Render for ResultBlock {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .w_full()
+            .h(relative(0.25))
+            .flex()
+            .flex_col()
+            .items_center()
+            .justify_start()
+            .gap_3()
+            .bg(rgb(0x5a5a5a))
+            .border_1()
+            .px_2()
+            .border_color(rgb(0x808080))
+            .child(
+                div()
+                    .w_full()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_start()
+                    .gap_3()
+                    .px_2()
+                    .child(div().text_2xl().child("Generated Hash"))
+                    .child("time elapsed: -s"),
+            )
+            .child(
+                div()
+                    .w_full()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_start()
+                    .gap_3()
+                    .px_2()
+                    .child(
+                        div()
+                            .w_full()
+                            .flex()
+                            .items_start()
+                            .justify_start()
+                            .px_2()
+                            .py_2()
+                            .border_1()
+                            .border_color(rgb(0x101010))
+                            .bg(rgb(0x808080))
+                            .child("HASH"),
+                    ),
+            )
+    }
+}
+
 struct MainView;
 
 impl Render for MainView {
@@ -89,18 +143,7 @@ impl Render for MainView {
                 selected_path: "Nothing selected".to_string(),
             }))
             .child(cx.new(|_| GenerateBlock {}))
-            .child(
-                div()
-                    .w_full()
-                    .h(relative(0.25))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .bg(rgb(0x666666))
-                    .border_1()
-                    .border_color(rgb(0x808080))
-                    .child("Block 3"),
-            )
+            .child(cx.new(|_| ResultBlock {}))
             .child(
                 div()
                     .w_full()
