@@ -1,3 +1,5 @@
+pub mod hasher;
+
 use gpui::prelude::*;
 use gpui::{
     App, AppContext, Bounds, Context, Entity, IntoElement, MouseButton, ParentElement,
