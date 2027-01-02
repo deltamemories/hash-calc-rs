@@ -17,6 +17,5 @@ pub fn hash_sha256(path: &Path) -> io::Result<String> {
     }
 
     let hash = hasher.finalize();
-    println!("{}", hex::encode(hash));
     Ok(hex::encode(hash))
 }
