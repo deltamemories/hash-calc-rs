@@ -2,9 +2,9 @@ pub mod hasher;
 
 use gpui::prelude::*;
 use gpui::{
-    App, AppContext, Bounds, Context, IntoElement, MouseButton, ParentElement,
-    PathPromptOptions, QuitMode, Render, Styled, TaskExt, Window, WindowBounds, WindowOptions, div,
-    px, relative, rgb, size,
+    App, AppContext, Bounds, Context, IntoElement, MouseButton, ParentElement, PathPromptOptions,
+    QuitMode, Render, Styled, TaskExt, Window, WindowBounds, WindowOptions, div, px, relative, rgb,
+    size,
 };
 use gpui_platform::application;
 use std::path::PathBuf;
@@ -52,6 +52,46 @@ impl MainView {
         .detach();
     }
 
+    fn generate_hash(&mut self, cx: &mut Context<Self>) {
+        let Some(path) = self.selected_path.clone() else {
+            return;
+        };
+        if self.is_hashing {
+            return;
+        }
+
+        self.is_hashing = true;
+        cx.notify();
+
+        let executor = cx.background_executor().clone();
+        cx.spawn(async move |this, cx| {
+            let result = executor
+                .spawn(async move {
+                    let start = std::time::Instant::now();
+                    let hash = hasher::hash_sha256(&path);
+                    return (hash, start.elapsed().as_secs_f64());
+                })
+                .await;
+
+            let _ = this.update(cx, |this, cx| {
+                this.is_hashing = false;
+                match result {
+                    (Ok(hash), secs) => {
+                        this.hash = Some(hash);
+                        this.elapsed = Some(secs);
+                    }
+
+                    (Err(_), _) => {
+                        this.hash = None;
+                        this.elapsed = None;
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     fn render_browse(&self, cx: &Context<Self>) -> impl IntoElement {
         let label = match &self.selected_path {
             Some(path) => path.display().to_string(),
@@ -87,6 +127,12 @@ impl MainView {
     }
 
     fn render_generate(&self, cx: &Context<Self>) -> impl IntoElement {
+        let btn_text = if self.is_hashing {
+            "Hashing..."
+        } else {
+            "Generate Hash"
+        };
+
         div()
             .w_full()
             .h(relative(0.25))
@@ -105,11 +151,11 @@ impl MainView {
                     .bg(rgb(0x707070))
                     .border_1()
                     .border_color(rgb(0x909090))
-                    .child("Generate Hash")
+                    .child(btn_text)
+                    .cursor_pointer()
                     .on_mouse_down(
                         MouseButton::Left,
-                        // TODO: listener
-                        cx.listener(|this, _event, _window, cx| {}),
+                        cx.listener(|this, _event, _window, cx| this.generate_hash(cx)),
                     ),
             )
     }
