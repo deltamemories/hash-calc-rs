@@ -1,4 +1,5 @@
 pub mod hasher;
+pub mod theme;
 
 use gpui::prelude::*;
 use gpui::{
