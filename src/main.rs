@@ -9,6 +9,7 @@ use gpui::{
 };
 use gpui_platform::application;
 use std::path::PathBuf;
+use crate::theme::Palette;
 
 struct MainView {
     selected_path: Option<PathBuf>,
@@ -93,7 +94,7 @@ impl MainView {
         .detach();
     }
 
-    fn render_browse(&self, cx: &Context<Self>) -> impl IntoElement {
+    fn render_browse(&self,palette: Palette, cx: &Context<Self>) -> impl IntoElement {
         let label = match &self.selected_path {
             Some(path) => path.display().to_string(),
             None => "Nothing selected".to_string(),
@@ -106,17 +107,14 @@ impl MainView {
             .items_center()
             .justify_start()
             .gap_3()
-            .bg(rgb(0x5a5a5a))
-            .border_1()
+            .bg(palette.root_bg)
             .px_2()
-            .border_color(rgb(0x808080))
             .child(
                 div()
-                    .px_3()
+                    .px_5()
                     .py_2()
-                    .bg(rgb(0x707070))
-                    .border_1()
-                    .border_color(rgb(0x909090))
+                    .bg(palette.button_secondary)
+                    .rounded_full()
                     .child("Browse")
                     .on_mouse_down(
                         MouseButton::Left,
@@ -127,7 +125,7 @@ impl MainView {
             .child(div().w_full().truncate().child(label))
     }
 
-    fn render_generate(&self, cx: &Context<Self>) -> impl IntoElement {
+    fn render_generate(&self,palette: Palette, cx: &Context<Self>) -> impl IntoElement {
         let btn_text = if self.is_hashing {
             "Hashing..."
         } else {
@@ -141,17 +139,14 @@ impl MainView {
             .items_center()
             .justify_start()
             .gap_3()
-            .bg(rgb(0x5a5a5a))
-            .border_1()
+            .bg(palette.root_bg)
             .px_2()
-            .border_color(rgb(0x808080))
             .child(
                 div()
-                    .px_3()
+                    .px_5()
                     .py_2()
-                    .bg(rgb(0x707070))
-                    .border_1()
-                    .border_color(rgb(0x909090))
+                    .bg(palette.button_accent)
+                    .rounded_full()
                     .child(btn_text)
                     .cursor_pointer()
                     .on_mouse_down(
@@ -161,7 +156,7 @@ impl MainView {
             )
     }
 
-    fn render_result(&self) -> impl IntoElement {
+    fn render_result(&self, palette: Palette) -> impl IntoElement {
         let elapsed_text = match self.elapsed {
             Some(secs) => format!("{:.3} secs", secs),
             None => "".to_string(),
@@ -177,10 +172,8 @@ impl MainView {
             .items_center()
             .justify_start()
             .gap_3()
-            .bg(rgb(0x5a5a5a))
-            .border_1()
+            .bg(palette.root_bg)
             .px_2()
-            .border_color(rgb(0x808080))
             .child(
                 div()
                     .w_full()
@@ -208,17 +201,17 @@ impl MainView {
                             .flex()
                             .items_start()
                             .justify_start()
-                            .px_2()
+                            .px_3()
                             .py_2()
-                            .border_1()
-                            .border_color(rgb(0x101010))
-                            .bg(rgb(0x808080))
+                            .border_2()
+                            .rounded_2xl()
+                            .border_color(palette.border)
                             .child(div().w_full().truncate().child(hash_text)),
                     ),
             )
     }
 
-    fn render_comparison(&self) -> impl IntoElement {
+    fn render_comparison(&self, palette: Palette) -> impl IntoElement {
         div()
             .w_full()
             .h(relative(0.25))
@@ -227,10 +220,8 @@ impl MainView {
             .items_center()
             .justify_start()
             .gap_3()
-            .bg(rgb(0x5a5a5a))
-            .border_1()
+            .bg(palette.root_bg)
             .px_2()
-            .border_color(rgb(0x808080))
             .child(
                 div()
                     .w_full()
@@ -257,11 +248,11 @@ impl MainView {
                             .flex()
                             .items_start()
                             .justify_start()
-                            .px_2()
+                            .px_3()
                             .py_2()
-                            .border_1()
-                            .border_color(rgb(0x101010))
-                            .bg(rgb(0x808080))
+                            .border_2()
+                            .border_color(palette.border)
+                            .rounded_2xl()
                             .child(div().w_full().truncate().child("Paste your hash here to compare with generated")),
                     ),
             )
@@ -270,17 +261,20 @@ impl MainView {
 
 impl Render for MainView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let palette = Palette::from_mode(theme::ThemeMode::Dark);
         div()
             .size_full()
             .flex()
             .flex_col()
-            .bg(rgb(0x505050))
+            .bg(palette.root_bg)
             .text_xl()
+            .px_5()
+            .py_5()
             .text_color(rgb(0xffffff))
-            .child(self.render_browse(cx))
-            .child(self.render_generate(cx))
-            .child(self.render_result())
-            .child(self.render_comparison())
+            .child(self.render_browse(palette,cx))
+            .child(self.render_generate(palette,cx))
+            .child(self.render_result(palette))
+            .child(self.render_comparison(palette))
     }
 }
 

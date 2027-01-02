@@ -12,6 +12,7 @@ pub struct Palette {
     pub button_secondary: Rgba,
     pub text_primary: Rgba,
     pub text_secondary: Rgba,
+    pub border: Rgba
 }
 
 impl Palette {
@@ -22,9 +23,10 @@ impl Palette {
             button_secondary: rgb(0x262626),
             text_primary: rgb(0xFFFFFF),
             text_secondary: rgb(0xCCCCCC),
+            border: rgb(0x404040)
         }
     }
-    
+
     pub fn light() -> Self {
         // TODO: light
         Self {
@@ -33,9 +35,10 @@ impl Palette {
             button_secondary: rgb(0x262626),
             text_primary: rgb(0xFFFFFF),
             text_secondary: rgb(0xCCCCCC),
+            border: rgb(0x404040)
         }
     }
-    
+
     pub fn from_mode(mode: ThemeMode) -> Self {
         match mode {
             ThemeMode::Dark => Self::dark(),
