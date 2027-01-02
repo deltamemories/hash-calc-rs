@@ -123,7 +123,7 @@ impl MainView {
                     )
                     .cursor_pointer(),
             )
-            .child(label)
+            .child(div().w_full().truncate().child(label))
     }
 
     fn render_generate(&self, cx: &Context<Self>) -> impl IntoElement {
@@ -161,6 +161,13 @@ impl MainView {
     }
 
     fn render_result(&self) -> impl IntoElement {
+        let elapsed_text = match self.elapsed {
+            Some(secs) => format!("{:.3} secs", secs),
+            None => "".to_string(),
+        };
+
+        let hash_text = self.hash.as_deref().unwrap_or("").to_string();
+
         div()
             .w_full()
             .h(relative(0.25))
@@ -183,7 +190,7 @@ impl MainView {
                     .gap_3()
                     .px_2()
                     .child(div().text_2xl().child("Generated Hash"))
-                    .child("time elapsed: -s"),
+                    .child(elapsed_text),
             )
             .child(
                 div()
@@ -205,7 +212,7 @@ impl MainView {
                             .border_1()
                             .border_color(rgb(0x101010))
                             .bg(rgb(0x808080))
-                            .child("HASH"),
+                            .child(div().w_full().truncate().child(hash_text)),
                     ),
             )
     }
@@ -254,7 +261,7 @@ impl MainView {
                             .border_1()
                             .border_color(rgb(0x101010))
                             .bg(rgb(0x808080))
-                            .child("Paste your hash here to compare with generated"),
+                            .child(div().w_full().truncate().child("Paste your hash here to compare with generated")),
                     ),
             )
     }
