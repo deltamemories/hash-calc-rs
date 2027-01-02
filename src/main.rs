@@ -2,18 +2,32 @@ pub mod hasher;
 
 use gpui::prelude::*;
 use gpui::{
-    App, AppContext, Bounds, Context, Entity, IntoElement, MouseButton, ParentElement,
+    App, AppContext, Bounds, Context, IntoElement, MouseButton, ParentElement,
     PathPromptOptions, QuitMode, Render, Styled, TaskExt, Window, WindowBounds, WindowOptions, div,
     px, relative, rgb, size,
 };
 use gpui_platform::application;
 use std::path::PathBuf;
 
-struct BrowseBlock {
+struct MainView {
     selected_path: Option<PathBuf>,
+    hash: Option<String>,
+    elapsed: Option<f64>,
+    hash_to_comparison: Option<String>,
+    is_hashing: bool,
 }
 
-impl BrowseBlock {
+impl MainView {
+    fn new(_cx: &mut Context<Self>) -> Self {
+        Self {
+            selected_path: None,
+            hash: None,
+            elapsed: None,
+            hash_to_comparison: None,
+            is_hashing: false,
+        }
+    }
+
     fn open_picker(&mut self, cx: &mut Context<Self>) {
         let receiver = cx.prompt_for_paths(PathPromptOptions {
             files: true,
@@ -37,10 +51,8 @@ impl BrowseBlock {
         })
         .detach();
     }
-}
 
-impl Render for BrowseBlock {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_browse(&self, cx: &Context<Self>) -> impl IntoElement {
         let label = match &self.selected_path {
             Some(path) => path.display().to_string(),
             None => "Nothing selected".to_string(),
@@ -73,12 +85,8 @@ impl Render for BrowseBlock {
             )
             .child(label)
     }
-}
 
-struct GenerateBlock;
-
-impl Render for GenerateBlock {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_generate(&self, cx: &Context<Self>) -> impl IntoElement {
         div()
             .w_full()
             .h(relative(0.25))
@@ -105,12 +113,8 @@ impl Render for GenerateBlock {
                     ),
             )
     }
-}
 
-struct ResultBlock;
-
-impl Render for ResultBlock {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_result(&self) -> impl IntoElement {
         div()
             .w_full()
             .h(relative(0.25))
@@ -159,12 +163,8 @@ impl Render for ResultBlock {
                     ),
             )
     }
-}
 
-struct CompareBlock;
-
-impl Render for CompareBlock {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_comparison(&self) -> impl IntoElement {
         div()
             .w_full()
             .h(relative(0.25))
@@ -214,20 +214,6 @@ impl Render for CompareBlock {
     }
 }
 
-struct MainView {
-    browse_block: Entity<BrowseBlock>,
-}
-
-impl MainView {
-    fn new(cx: &mut Context<Self>) -> Self {
-        Self {
-            browse_block: cx.new(|_| BrowseBlock {
-                selected_path: None,
-            }),
-        }
-    }
-}
-
 impl Render for MainView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
@@ -237,10 +223,10 @@ impl Render for MainView {
             .bg(rgb(0x505050))
             .text_xl()
             .text_color(rgb(0xffffff))
-            .child(self.browse_block.clone())
-            .child(cx.new(|_| GenerateBlock {}))
-            .child(cx.new(|_| ResultBlock {}))
-            .child(cx.new(|_| CompareBlock {}))
+            .child(self.render_browse(cx))
+            .child(self.render_generate(cx))
+            .child(self.render_result())
+            .child(self.render_comparison())
     }
 }
 
